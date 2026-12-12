@@ -32,8 +32,8 @@ library(rugarch) # For GARCH analysis
 # ==============================================================================
 
 # Import the Excel file into an R data frame
-dossier <- "/Users/tsaratanisoa/Documents/Recherche sur l'Or vert"
-nom_fichier <- "Vanilla_export_price_simulation_data.csv"
+dossier <- "/Users/........."
+nom_fichier <- "Madagascar_vanilla_export_price_data.csv"
 chemin_complet <- file.path(dossier, nom_fichier)
 Vanilla_export_price_data <- read.csv(chemin_complet, sep = ";", header = TRUE)
 names(Vanilla_export_price_data)
@@ -131,7 +131,7 @@ ggplot(Annual_Loss_Maxima, aes(x = Max_Negative_Log_Return)) +
   geom_histogram(aes(y = after_stat(density)), bins = 8, fill = "steelblue", color = "white", alpha = 0.8) +
   geom_density(color = "firebrick", linewidth = 0.5) +
   labs(
-    title = "Histogram of Annual Loss Maxima (EVT)",
+    title = "Histogram of Annual Loss Maxima (EVT)", 
     subtitle = "Distribution of extreme loss peaks per year",
     x = "Annual Maximum of Negative Log Return",
     y = "Density"
@@ -197,7 +197,7 @@ Statistical_parameter <- data.frame(
 )
 # Format values for readability
 Statistical_parameter$Value <- format(Statistical_parameter$Value, scientific = FALSE, trim = TRUE)
-
+print(Statistical_parameter)
 # ==============================================================================
 #                             GEV Approach
 # ==============================================================================
@@ -222,19 +222,25 @@ width_mle   <- ci_mle_high - ci_mle_low
 lmr <- lmoms(x_max)
 # Fit GEV via L-moments
 fit_lmom <- pargev(lmr)
-param_lmom <- fit_lmom$para # c(location, scale, shape) -> mu, sigma, xi
+# Convert shape parameter from lmom convention (k = -xi) to standard GEV convention (xi > 0 for heavy tail)
+param_lmom <- fit_lmom$para # c(location, scale, k_lmom) -> mu, sigma, xi
+param_lmom[3] <- -param_lmom[3]
+
 # Use parametric bootstrap to estimate confidence intervals for LMOM
 set.seed(123)
 n_boot <- 500
 boot_params <- matrix(NA, nrow = n_boot, ncol = 3)
 
 for (i in 1:n_boot) {
-  boot_sample <- rgev(length(x_max), loc = param_lmom[1], scale = param_lmom[2], shape = param_lmom[3])
+  # Pass shape = -param_lmom[3] because lmom::rgev uses k = -xi
+  boot_sample <- rgev(length(x_max), loc = param_lmom[1], scale = param_lmom[2], shape = -param_lmom[3])
   b_lmr <- try(lmoms(boot_sample), silent = TRUE)
   if (!inherits(b_lmr, "try-error")) {
     b_fit <- try(pargev(b_lmr), silent = TRUE)
     if (!inherits(b_fit, "try-error")) {
-      boot_params[i, ] <- b_fit$para
+      b_para <- b_fit$para
+      b_para[3] <- -b_para[3]
+      boot_params[i, ] <- b_para
     }
   }
 }
@@ -242,6 +248,7 @@ boot_params <- na.omit(boot_params)
 ci_lmom_low  <- apply(boot_params, 2, quantile, probs = 0.025)
 ci_lmom_high <- apply(boot_params, 2, quantile, probs = 0.975)
 width_lmom   <- ci_lmom_high - ci_lmom_low
+
 
 
 
@@ -269,7 +276,7 @@ Comparison_GEV_parameters <- data.frame(
     sprintf("%.6f", width_lmom[3])
   )
 )
-
+print(Comparison_GEV_parameters)
 # ==============================================================================
 #                             VaR estimates for the GEV approach
 # ==============================================================================
