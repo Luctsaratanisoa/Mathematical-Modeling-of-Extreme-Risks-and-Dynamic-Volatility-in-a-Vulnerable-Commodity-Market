@@ -77,6 +77,7 @@ The script automatically checks for and installs missing packages from CRAN:
 
 
 ============================================================
+
 HOW TO RUN
 
 1. Download the file: Vanilla_export_price_simulation_data.csv 
