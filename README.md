@@ -61,8 +61,9 @@ Repository Structure
 
 		- "README.md": Documentation of the methodology, dependencies, and data handling.
 		- "Mathematical_Modeling_Vanilla_export_price.R": Main R script containing the full econometric and EVT pipeline.
-		- "Vanilla_export_price_simulation_data.csv": Simulation data intended for the execution of the main programs.
-	Note: For this test file, always keep the field separator as « ; » and the decimal mark as « . ».
+		- "Madagascar_vanilla_export_price_data.csv": data intended for the execution of the main programs.
+				Note: For this file, always keep the field separator as « ; » and the decimal mark as « . ».
+
 ============================================================
 
 R Dependencies
@@ -77,11 +78,10 @@ The script automatically checks for and installs missing packages from CRAN:
 
 
 ============================================================
-
 HOW TO RUN
 
-1. Download the file: Vanilla_export_price_simulation_data.csv 
-2. Place this file (Vanilla_export_price_simulation_data.csv) in your local working folder and update the « dossier » variable in the R script to your local directory.
+1. Download the file: Madagascar_vanilla_export_price_data.csv and Mathematical_Modeling_Vanilla_export_price.R
+2. Place this file (Madagascar_vanilla_export_price_data.csv) in your local working folder and update the « dossier » variable in the R script to your local directory.
 3. Run Mathematical_Modeling_Vanilla_export_price.R
 
 ============================================================
